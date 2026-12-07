@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kencan Kilat — Sepuluh Menit untuk Klik</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6efe6;
+      --surface: #fbf7f2;
+      --ink: #231916;
+      --muted: #6e5d56;
+      --accent: #b8332a;
+      --accent-dark: #93251e;
+      --card-crimson: #a93226;
+      --cream-card: #f6ead9;
+      --line: #e4d7c7;
+      --ok-bg: #e6f4ea;
+      --ok-ink: #1e6b38;
+      --danger-bg: #fdecec;
+      --danger-ink: #a61b1b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--ink);
+      background-color: var(--bg);
+      background-image: radial-gradient(circle at 12% 10%, rgba(184, 51, 42, 0.05), transparent 40%),
+                        radial-gradient(circle at 88% 20%, rgba(169, 50, 38, 0.06), transparent 45%);
+      padding-bottom: 64px;
+    }
+    .ui-sans {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+    header.topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 20px 0 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .brand-heart { color: var(--accent); font-size: 18px; line-height: 1; }
+    .header-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .pill-btn {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .pill-btn:hover { background: #efe4d6; }
+    .pill-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .pill-btn.primary:hover { background: var(--accent-dark); }
+    .pill-btn.dark { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .pill-btn.success { background: var(--ok-bg); border-color: #bfe3c8; color: var(--ok-ink); }
+    .pill-btn.danger { background: var(--danger-bg); border-color: #f5c2c2; color: var(--danger-ink); }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      align-items: center;
+      padding: 34px 0 26px;
+    }
+    @media (max-width: 780px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 20px; padding-top: 24px; }
+    }
+    .kicker {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .age-tag {
+      border: 1px solid #d4b89c;
+      background: var(--surface);
+      color: var(--muted);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 10px;
+    }
+    .hero-title {
+      font-size: clamp(40px, 6vw, 62px);
+      line-height: 1.03;
+      margin: 12px 0 14px;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+    }
+    .hero-title em { font-style: italic; color: var(--accent); }
+    .hero-lead {
+      font-size: 16.5px;
+      line-height: 1.55;
+      color: var(--muted);
+      margin: 0 0 20px;
+      max-width: 460px;
+    }
+
+    .timer-art {
+      background: var(--card-crimson);
+      color: var(--cream-card);
+      border-radius: 20px;
+      padding: 22px 24px;
+      box-shadow: 0 18px 36px rgba(147, 37, 30, 0.22);
+      min-height: 225px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .timer-top {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      opacity: 0.85;
+    }
+    .timer-center-heart {
+      align-self: center;
+      width: 96px;
+      height: 86px;
+      border-radius: 22px;
+      background: rgba(246, 234, 217, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 42px;
+      margin: 10px 0;
+    }
+    .timer-bottom { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    .timer-big {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .timer-sub {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.85;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 22px 24px;
+      box-shadow: 0 8px 24px rgba(35, 25, 22, 0.05);
+      margin-bottom: 18px;
+    }
+    .panel h2, .panel h3 { margin: 0 0 8px; font-weight: 600; }
+    label.field {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-top: 12px;
+    }
+    input[type="text"], input[type="password"], textarea {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid #d7c7b5;
+      background: #fff;
+      color: var(--ink);
+      font-size: 14px;
+      margin-top: 5px;
+    }
+    .stmt-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+    .stmt-row input[type="text"] { margin-top: 0; }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 16px;
+    }
+    .nav-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .item-card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 13px 15px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .thread-box {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .reply-chip {
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 12.5px;
+      margin-top: 6px;
+    }
+    .chat-log {
+      height: 300px;
+      overflow-y: auto;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .bubble {
+      max-width: 78%;
+      padding: 9px 13px;
+      border-radius: 14px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+    .bubble.me { align-self: flex-end; background: var(--card-crimson); color: #fff; }
+    .bubble.them { align-self: flex-start; background: #fff; border: 1px solid var(--line); color: var(--ink); }
+    .hidden { display: none !important; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(35, 25, 22, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 540px;
+      max-height: 82vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a href="#top" class="brand" id="top">
+        <span class="brand-heart">♥</span>
+        <span>Kencan Kilat.</span>
+      </a>
+      <div class="header-actions">
+        <button type="button" id="btn-music" class="pill-btn">♫ Musik <span id="music-state">off</span></button>
+        <button type="button" id="btn-rules" class="pill-btn">Aturan main</button>
+        <button type="button" id="btn-header-login" class="pill-btn primary hidden">Login</button>
+        <button type="button" id="btn-header-logout" class="pill-btn dark hidden">Logout</button>
+      </div>
+    </header>
+
+    <section class="hero-grid">
+      <div>
+        <div class="kicker">
+          <span>● GAME KENALAN ONLINE</span>
+          <span class="age-tag">18+</span>
+        </div>
+        <h1 class="hero-title">Sepuluh menit<br/>untuk <em>klik.</em></h1>
+        <p class="hero-lead">
+          Ngobrol sama orang baru selama 10 menit, tebak satu kebohongannya, tambah teman, dan ngobrol bebas di feed maupun chat teman.
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:9px;">
+          <button type="button" id="btn-hero-start" class="pill-btn primary" style="padding:10px 18px;font-size:13.5px;">Mulai Kenalan (10 Menit)</button>
+          <button type="button" id="btn-hero-login" class="pill-btn" style="padding:10px 18px;font-size:13.5px;">Login Akun Lama</button>
+          <button type="button" id="btn-hero-lobby" class="pill-btn hidden" style="padding:10px 18px;font-size:13.5px;">Ke Menu & Feed</button>
+        </div>
+      </div>
+
+      <div class="timer-art">
+        <div class="timer-top">
+          <span>KENCAN KILAT</span>
+          <span>10 MENIT</span>
+        </div>
+        <div class="timer-center-heart">♥</div>
+        <div class="timer-bottom">
+          <div class="timer-big">10:00</div>
+          <div class="timer-sub">WAKTU OBROLAN</div>
+        </div>
+      </div>
+    </section>
+
+    <div id="view-loading" class="panel ui-sans" style="text-align:center;color:var(--muted);">
+      Memuat sesi Kencan Kilat...
+    </div>
+
+    <div id="view-blocked" class="panel ui-sans hidden" style="text-align:center;">
+      <h2 style="color:var(--danger-ink);">Akun Diblokir</h2>
+      <p style="color:var(--muted);font-size:14px;">Akun ini diblokir karena melanggar aturan main atau menerima 3 laporan berbeda.</p>
+      <button type="button" id="btn-blocked-logout" class="pill-btn dark">Logout</button>
+    </div>
+
+    <!-- LAYAR MASUK / DAFTAR -->
+    <div id="view-setup" class="panel hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="mode-btn-login" class="pill-btn primary">Login (Sudah Punya Akun)</button>
+          <button type="button" id="mode-btn-register" class="pill-btn">Daftar Baru</button>
+        </div>
+        <button type="button" id="btn-setup-logout" class="pill-btn dark hidden">Logout</button>
+      </div>
+
+      <!-- FORM LOGIN CEPAT TANPA DAFTAR -->
+      <div id="box-login-mode">
+        <h3>Masuk Lagi Tanpa Daftar</h3>
+        <p class="ui-sans" style="font-size:13px;color:var(--muted);margin:4px 0 12px;">
+          Masukkan nama panggilan dan PIN yang kamu buat saat mendaftar. Skor, teman, feed, dan histori chat akan langsung kembali.
+        </p>
+
+        <div id="quick-saved-login" class="hidden" style="margin-bottom:14px;padding:12px;background:#fff;border:1px solid var(--line);border-radius:13px;"></div>
+
+        <form id="form-quick-login">
+          <label class="field">Nama Panggilan
+            <input type="text" id="login-name" placeholder="Contoh: Andri" maxlength="30" required />
+          </label>
+          <label class="field">PIN / Sandi Singkat (4–8 karakter)
+            <input type="password" id="login-pin" placeholder="Masukkan PIN akunmu" maxlength="20" required />
+          </label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;">
+            <button type="submit" class="pill-btn primary" style="padding:10px 18px;">Masuk Sekarang</button>
+            <button type="button" id="btn-switch-to-reg" class="pill-btn" style="padding:10px 18px;">Belum Punya Akun? Daftar</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- FORM DAFTAR / EDIT PROFIL -->
+      <div id="box-register-mode" class="hidden">
+        <h2 id="setup-title">Daftar / Buat Profil Singkat</h2>
+        <label class="field">Nama Panggilan
+          <input type="text" id="inp-name" placeholder="Contoh: Andri" maxlength="30" />
+        </label>
+        <label class="field">PIN / Sandi Masuk Ulang (agar logout lalu login lagi tanpa daftar)
+          <input type="password" id="inp-pin" placeholder="Minimal 4 karakter, misal: 1234" maxlength="20" />
+        </label>
+        <label class="field">Bio Singkat (ala Dating App)
+          <input type="text" id="inp-bio" placeholder="Contoh: Suka ngopi sore, jalan santai, & ngobrol seru" maxlength="100" />
+        </label>
+        <p class="ui-sans" style="margin:14px 0 6px;font-size:13.5px;font-weight:700;">
+          Tulis 3 pernyataan tentang dirimu, lalu tandai SATU yang bohong:
+        </p>
+        <div class="stmt-row">
+          <input type="radio" name="lie_idx" value="0" />
+          <input type="text" id="stmt-0" placeholder="Pernyataan 1" maxlength="100" />
+        </div>
+        <div class="stmt-row">
+          <input type="radio" name="lie_idx" value="1" checked />
+          <input type="text" id="stmt-1" placeholder="Pernyataan 2 (tandai radio di kiri jika ini bohong)" maxlength="100" />
+        </div>
+        <div class="stmt-row">
+          <input type="radio" name="lie_idx" value="2" />
+          <input type="text" id="stmt-2" placeholder="Pernyataan 3" maxlength="100" />
+        </div>
+
+        <label class="ui-sans" style="display:flex;align-items:center;gap:8px;font-size:13px;margin:16px 0;">
+          <input type="checkbox" id="chk-agree" /> Saya berusia 18+ dan setuju mematuhi aturan main (tanpa nomor HP/medsos/link, spam, atau SARA).
+        </label>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="btn-save-profile" class="pill-btn primary" style="padding:10px 18px;">Simpan & Masuk</button>
+          <button type="button" id="btn-cancel-edit" class="pill-btn hidden" style="padding:10px 18px;">Batal Edit</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOBBY UTAMA -->
+    <div id="view-lobby" class="hidden">
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+          <div>
+            <span class="pill-btn success" style="padding:4px 10px;font-size:11.5px;cursor:default;">● Online</span>
+            <h2 id="lobby-greeting" style="margin:8px 0 4px;">Halo!</h2>
+            <div id="lobby-bio" class="ui-sans" style="font-size:13px;color:var(--muted);margin-bottom:4px;"></div>
+            <div class="ui-sans" style="font-size:12.5px;color:var(--muted);">
+              Skor: <strong id="my-score">0</strong> poin · Teman: <strong id="my-friends-count">0</strong>
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button type="button" id="btn-find-match" class="pill-btn primary" style="padding:10px 16px;">Cari Pasangan (10 Menit)</button>
+            <button type="button" id="btn-edit-profile" class="pill-btn" style="padding:10px 16px;">Edit Profil</button>
+            <button type="button" id="btn-logout" class="pill-btn dark" style="padding:10px 16px;">Logout</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="nav-tabs">
+          <button type="button" class="pill-btn nav-tab active" data-tab="feed">Feed Threads</button>
+          <button type="button" class="pill-btn nav-tab" data-tab="friends">Teman & Permintaan</button>
+          <button type="button" class="pill-btn nav-tab" data-tab="online">Peserta Online</button>
+          <button type="button" class="pill-btn nav-tab" data-tab="history">Histori Chat</button>
+          <button type="button" class="pill-btn nav-tab" data-tab="blocked">Diblokir</button>
+          <button type="button" class="pill-btn nav-tab" data-tab="leaderboard">Papan Skor</button>
+        </div>
+        <div id="tab-content" class="ui-sans">Memuat data...</div>
+      </div>
+    </div>
+
+    <!-- ANTREAN -->
+    <div id="view-queue" class="panel ui-sans hidden" style="text-align:center;">
+      <h2>🔍 Mencari lawan bicara (10 menit)...</h2>
+      <p style="color:var(--muted);font-size:14px;">Menghubungkan kamu dengan peserta online yang tidak saling memblokir.</p>
+      <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px;">
+        <button type="button" id="btn-cancel-queue" class="pill-btn">Batal</button>
+        <button type="button" id="btn-sim-bot" class="pill-btn primary hidden">Tes Chat dengan Bot Simulasi</button>
+      </div>
+    </div>
+
+    <!-- RUANG OBROLAN -->
+    <div id="view-chat" class="panel hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div>
+          <h3 id="partner-title" style="margin:0;">Lawan Bicara</h3>
+          <div id="chat-mode-info" class="ui-sans" style="font-size:13px;font-weight:700;color:var(--accent);margin-top:3px;"></div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" id="btn-add-friend-chat" class="pill-btn success">+ Tambah Teman</button>
+          <button type="button" id="btn-block-partner" class="pill-btn danger">Blokir</button>
+          <button type="button" id="btn-report-partner" class="pill-btn">Laporkan</button>
+          <button type="button" id="btn-leave-chat" class="pill-btn dark">Selesai</button>
+        </div>
+      </div>
+
+      <div id="partner-lies-box" class="ui-sans" style="background:var(--bg);border:1px solid var(--line);padding:11px 13px;border-radius:13px;margin-top:12px;font-size:13px;"></div>
+      <div id="chat-messages" class="chat-log ui-sans"></div>
+
+      <form id="chat-form" style="display:flex;gap:8px;">
+        <input type="text" id="chat-input" placeholder="Tulis pesan sopan (tanpa nomor HP, medsos, atau link)..." autocomplete="off" maxlength="300" style="margin-top:0;" />
+        <button type="submit" class="pill-btn primary" style="padding:10px 18px;">Kirim</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div id="info-modal" class="modal-backdrop hidden">
+    <div class="modal-box ui-sans">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <strong id="modal-title" style="font-size:15px;">Informasi</strong>
+        <button type="button" id="btn-close-modal" class="pill-btn">Tutup</button>
+      </div>
+      <div id="modal-body" style="display:flex;flex-direction:column;gap:8px;font-size:13.5px;line-height:1.5;"></div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://idstdifkkqsslqdbbtry.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlkc3RkaWZra3Fzc2xxZGJidHJ5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NTM5NzksImV4cCI6MjExMjIyOTk3OX0.jNwSMY0qM2q-2x0unWvw9MX_7xfkUafqYXmEwtZQKkM';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const CHAT_DURATION_SECONDS = 600; // 10 menit
+    const ACTIVE_ACCOUNT_KEY = 'kk_active_account_id';
+    const SAVED_ACCOUNTS_KEY = 'kk_saved_accounts';
+
+    let activeAccountId = null;
+    let me = null;
+    let myProfile = null;
+    let blockedSet = new Set();
+    let friendships = [];
+    let profileCache = new Map();
+    let activeTab = 'feed';
+
+    let queueTimer = null;
+    let botBtnTimer = null;
+    let chatTimer = null;
+    let msgPollTimer = null;
+    let activeSession = null;
+    let activePartner = null;
+    let isBotMode = false;
+    let isFriendDirectChat = false;
+    let guessedThisRound = false;
+
+    let audioCtx = null;
+    let musicInterval = null;
+    let musicOn = false;
+
+    function toggleMusic() {
+      musicOn = !musicOn;
+      document.getElementById('music-state').textContent = musicOn ? 'on' : 'off';
+      if (musicOn) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx && AudioContext) audioCtx = new AudioContext();
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        const notes = [261.63, 329.63, 392.00, 493.88, 392.00, 329.63];
+        let step = 0;
+        clearInterval(musicInterval);
+        musicInterval = setInterval(() => {
+          if (!musicOn || !audioCtx) return;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = notes[step % notes.length];
+          gain.gain.setValueAtTime(0.02, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.9);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.95);
+          step++;
+        }, 1000);
+      } else {
+        clearInterval(musicInterval);
+      }
+    }
+
+    document.getElementById('btn-music').addEventListener('click', toggleMusic);
+
+    function openModal(title, htmlContent) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = htmlContent;
+      document.getElementById('info-modal').classList.remove('hidden');
+    }
+
+    document.getElementById('btn-close-modal').addEventListener('click', () => {
+      document.getElementById('info-modal').classList.add('hidden');
+    });
+
+    document.getElementById('btn-rules').addEventListener('click', () => {
+      openModal('Aturan Main Kencan Kilat (18+)', `
+        <p><strong>1. Durasi 10 Menit:</strong> Setiap sesi kenalan berlangsung 10 menit. Tebak 1 kebohongan lawan bicara untuk mendapat +10 poin.</p>
+        <p><strong>2. Login Kapan Saja:</strong> Setelah logout, kamu bisa masuk kembali menggunakan Nama Panggilan & PIN tanpa daftar ulang.</p>
+        <p><strong>3. Privasi & Keamanan:</strong> Dilarang membagikan nomor HP/WA, username medsos, atau link. Dilarang spam atau SARA.</p>
+        <p><strong>4. Blokir & Laporan:</strong> Kamu bisa memblokir siapa saja kapan saja. Jika 3 pemain berbeda melaporkan satu akun, akun diblokir otomatis.</p>
+      `);
+    });
+
+    const views = {
+      loading: document.getElementById('view-loading'),
+      blocked: document.getElementById('view-blocked'),
+      setup: document.getElementById('view-setup'),
+      lobby: document.getElementById('view-lobby'),
+      queue: document.getElementById('view-queue'),
+      chat: document.getElementById('view-chat'),
+    };
+
+    function showView(name) {
+      Object.entries(views).forEach(([k, el]) => el.classList.toggle('hidden', k !== name));
+      const loggedIn = Boolean(myProfile && activeAccountId);
+      document.getElementById('btn-header-login').classList.toggle('hidden', loggedIn);
+      document.getElementById('btn-header-logout').classList.toggle('hidden', !loggedIn);
+      document.getElementById('btn-hero-login').classList.toggle('hidden', loggedIn);
+      document.getElementById('btn-hero-lobby').classList.toggle('hidden', !loggedIn);
+      if (name === 'setup') renderSavedAccountsBox();
+    }
+
+    function setAuthModeUI(mode) {
+      const isLogin = mode === 'login';
+      document.getElementById('mode-btn-login').classList.toggle('active', isLogin);
+      document.getElementById('mode-btn-login').classList.toggle('primary', isLogin);
+      document.getElementById('mode-btn-register').classList.toggle('active', !isLogin);
+      document.getElementById('mode-btn-register').classList.toggle('primary', !isLogin);
+      document.getElementById('box-login-mode').classList.toggle('hidden', !isLogin);
+      document.getElementById('box-register-mode').classList.toggle('hidden', isLogin);
+    }
+
+    document.getElementById('mode-btn-login').addEventListener('click', () => setAuthModeUI('login'));
+    document.getElementById('mode-btn-register').addEventListener('click', () => {
+      document.getElementById('setup-title').textContent = 'Daftar / Buat Profil Singkat';
+      document.getElementById('btn-cancel-edit').classList.add('hidden');
+      setAuthModeUI('register');
+    });
+    document.getElementById('btn-switch-to-reg').addEventListener('click', () => {
+      document.getElementById('setup-title').textContent = 'Daftar / Buat Profil Singkat';
+      document.getElementById('btn-cancel-edit').classList.add('hidden');
+      setAuthModeUI('register');
+    });
+
+    function getSavedAccounts() {
+      try {
+        return JSON.parse(localStorage.getItem(SAVED_ACCOUNTS_KEY) || '[]');
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveAccountToDevice(profileRow, pin) {
+      const list = getSavedAccounts().filter(a => a.id !== profileRow.id);
+      list.unshift({
+        id: profileRow.id,
+        nickname: profileRow.nickname,
+        pin: pin || ''
+      });
+      localStorage.setItem(SAVED_ACCOUNTS_KEY, JSON.stringify(list.slice(0, 5)));
+    }
+
+    function renderSavedAccountsBox() {
+      const box = document.getElementById('quick-saved-login');
+      const saved = getSavedAccounts();
+      if (!saved.length) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      box.innerHTML = `<div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px;">Akun tersimpan di perangkat ini (klik untuk isi/masuk cepat):</div>` +
+        saved.map(acc => `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);">
+            <strong>${esc(acc.nickname)}</strong>
+            <button type="button" class="pill-btn success" onclick="fillAndLogin('${esc(acc.nickname)}', '${esc(acc.pin || '')}')">Masuk Akun Ini</button>
+          </div>
+        `).join('');
+    }
+
+    window.fillAndLogin = async function(nickname, pin) {
+      document.getElementById('login-name').value = nickname;
+      document.getElementById('login-pin').value = pin;
+      await performLogin(nickname, pin);
+    };
+
+    function esc(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function containsContactOrLink(text) {
+      const urlRegex = /(https?:\/\/|www\.|\.[a-z]{2,3}(\/|$))/i;
+      const phoneRegex = /(\+62|08|628)[0-9\s\-]{7,}/;
+      const socialRegex = /(@[a-zA-Z0-9._]{3,}|\b(wa|whatsapp|ig|instagram|tele|telegram|line|tiktok)\b\s*[:=\-]?)/i;
+      return urlRegex.test(text) || phoneRegex.test(text) || socialRegex.test(text);
+    }
+
+    async function ensureAuth() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session?.user) {
+        me = session.user;
+        return;
+      }
+      const { data, error } = await sb.auth.signInAnonymously();
+      if (error) {
+        alert('Gagal membuat sesi: ' + error.message);
+        return;
+      }
+      me = data.user;
+    }
+
+    async function loadBlocks() {
+      blockedSet = new Set();
+      if (!activeAccountId) return;
+      const { data } = await sb
+        .from('user_blocks')
+        .select('blocker_id, blocked_id')
+        .or(`blocker_id.eq.${activeAccountId},blocked_id.eq.${activeAccountId}`);
+      (data || []).forEach(r => {
+        if (r.blocker_id === activeAccountId) blockedSet.add(r.blocked_id);
+        if (r.blocked_id === activeAccountId) blockedSet.add(r.blocker_id);
+      });
+    }
+
+    async function loadFriendships() {
+      friendships = [];
+      if (!activeAccountId) return;
+      const { data, error } = await sb
+        .from('friendships')
+        .select('*')
+        .or(`requester_id.eq.${activeAccountId},addressee_id.eq.${activeAccountId}`);
+      if (error) return;
+      friendships = (data || []).filter(f => {
+        const other = f.requester_id === activeAccountId ? f.addressee_id : f.requester_id;
+        return !blockedSet.has(other);
+      });
+      const acceptedCount = friendships.filter(f => f.status === 'accepted').length;
+      const elCount = document.getElementById('my-friends-count');
+      if (elCount) elCount.textContent = acceptedCount;
+    }
+
+    async function fetchProfilesMap(ids) {
+      const uniq = [...new Set((ids || []).filter(Boolean))];
+      if (!uniq.length) return profileCache;
+      const { data } = await sb.from('profiles').select('*').in('id', uniq);
+      (data || []).forEach(p => profileCache.set(p.id, p));
+      return profileCache;
+    }
+
+    function getFriendStatus(otherId) {
+      if (!otherId || otherId === activeAccountId) return 'self';
+      const f = friendships.find(x =>
+        (x.requester_id === activeAccountId && x.addressee_id === otherId) ||
+        (x.requester_id === otherId && x.addressee_id === activeAccountId)
+      );
+      if (!f) return 'none';
+      if (f.status === 'accepted') return 'friends';
+      return f.requester_id === activeAccountId ? 'outgoing' : 'incoming';
+    }
+
+    async function pingOnline(online = true) {
+      if (!activeAccountId || !myProfile || myProfile.is_blocked) return;
+      await sb.from('profiles').update({
+        is_online: online,
+        last_seen: new Date().toISOString()
+      }).eq('id', activeAccountId);
+    }
+
+    async function activateProfileSession(prof, pin = '') {
+      if (prof.is_blocked) {
+        activeAccountId = prof.id;
+        myProfile = prof;
+        showView('blocked');
+        return;
+      }
+      activeAccountId = prof.id;
+      myProfile = prof;
+      profileCache.set(prof.id, prof);
+      localStorage.setItem(ACTIVE_ACCOUNT_KEY, prof.id);
+      saveAccountToDevice(prof, pin);
+      await loadBlocks();
+      await loadFriendships();
+      await pingOnline(true);
+      enterLobby();
+    }
+
+    async function initApp() {
+      try {
+        await ensureAuth();
+        const savedId = localStorage.getItem(ACTIVE_ACCOUNT_KEY);
+        if (savedId) {
+          const { data: prof } = await sb.from('profiles').select('*').eq('id', savedId).maybeSingle();
+          if (prof) {
+            await activateProfileSession(prof);
+            setInterval(() => pingOnline(true), 45000);
+            return;
+          }
+        }
+        setAuthModeUI('login');
+        showView('setup');
+        setInterval(() => pingOnline(true), 45000);
+      } catch (err) {
+        console.error(err);
+        setAuthModeUI('login');
+        showView('setup');
+      }
+    }
+
+    async function performLogin(nickname, pin) {
+      const cleanName = String(nickname || '').trim();
+      const cleanPin = String(pin || '').trim();
+      if (!cleanName || !cleanPin) return alert('Isi nama panggilan dan PIN.');
+
+      const { data: matches, error } = await sb
+        .from('profiles')
+        .select('*')
+        .ilike('nickname', cleanName)
+        .limit(10);
+
+      if (error) return alert('Gagal mencari akun: ' + error.message);
+
+      const found = (matches || []).find(p => {
+        const storedPin = String(p.bio || '').match(/\[PIN:([^\]]+)\]/)?.[1] || '';
+        return storedPin && storedPin === cleanPin;
+      });
+
+      if (!found) {
+        return alert('Nama panggilan atau PIN tidak cocok. Jika belum punya akun, klik tab Daftar Baru.');
+      }
+
+      await activateProfileSession(found, cleanPin);
+    }
+
+    document.getElementById('form-quick-login').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await performLogin(
+        document.getElementById('login-name').value,
+        document.getElementById('login-pin').value
+      );
+    });
+
+    function enterLobby() {
+      const name = myProfile.nickname || 'Pemain';
+      const cleanBio = String(myProfile.bio || '').replace(/\s*\[PIN:[^\]]+\]/g, '').trim();
+      document.getElementById('lobby-greeting').textContent = `Halo, ${name} — siap kenalan 10 menit?`;
+      document.getElementById('lobby-bio').textContent = cleanBio || 'Belum ada bio singkat.';
+      document.getElementById('my-score').textContent = myProfile.score || 0;
+      showView('lobby');
+      renderTab();
+    }
+
+    document.getElementById('btn-hero-start').addEventListener('click', () => {
+      if (!myProfile) {
+        setAuthModeUI('register');
+        showView('setup');
+      } else {
+        document.getElementById('btn-find-match').click();
+      }
+    });
+
+    document.getElementById('btn-hero-login').addEventListener('click', () => {
+      setAuthModeUI('login');
+      showView('setup');
+    });
+
+    document.getElementById('btn-header-login').addEventListener('click', () => {
+      setAuthModeUI('login');
+      showView('setup');
+    });
+
+    document.getElementById('btn-hero-lobby').addEventListener('click', () => {
+      if (myProfile) enterLobby();
+    });
+
+    // SIMPAN / EDIT PROFIL
+    document.getElementById('btn-save-profile').addEventListener('click', async () => {
+      await ensureAuth();
+      const name = document.getElementById('inp-name').value.trim();
+      const rawPin = document.getElementById('inp-pin').value.trim();
+      const bioText = document.getElementById('inp-bio').value.trim();
+      const s0 = document.getElementById('stmt-0').value.trim();
+      const s1 = document.getElementById('stmt-1').value.trim();
+      const s2 = document.getElementById('stmt-2').value.trim();
+      const lieIdx = Number(document.querySelector('input[name="lie_idx"]:checked')?.value || 1);
+      const agreed = document.getElementById('chk-agree').checked;
+
+      const existingPin = myProfile ? (String(myProfile.bio || '').match(/\[PIN:([^\]]+)\]/)?.[1] || '') : '';
+      const finalPin = rawPin || existingPin;
+
+      if (!name || !s0 || !s1 || !s2) return alert('Lengkapi nama dan ketiga pernyataan.');
+      if (!finalPin || finalPin.length < 4) return alert('Isi PIN minimal 4 karakter agar nanti bisa login lagi tanpa daftar.');
+      if ([name, bioText, s0, s1, s2].some(containsContactOrLink)) {
+        return alert('Dilarang menulis nomor HP, username medsos, atau link.');
+      }
+      if (!agreed) return alert('Centang persetujuan aturan main (18+) terlebih dahulu.');
+
+      const targetId = (myProfile && activeAccountId) ? activeAccountId : me.id;
+      const packedBio = `${bioText} [PIN:${finalPin}]`.trim();
+
+      const payload = {
+        id: targetId,
+        nickname: name,
+        bio: packedBio,
+        is_online: true,
+        last_seen: new Date().toISOString()
+      };
+      if (!myProfile) payload.score = 0;
+
+      const { data: prof, error: e1 } = await sb.from('profiles').upsert(payload).select().single();
+      if (e1) return alert('Gagal menyimpan profil: ' + e1.message);
+
+      await sb.from('lies').delete().eq('user_id', targetId);
+      const rows = [s0, s1, s2].map((txt, idx) => ({
+        user_id: targetId,
+        statement: txt,
+        is_lie: idx === lieIdx
+      }));
+      const { error: e2 } = await sb.from('lies').insert(rows);
+      if (e2) return alert('Gagal menyimpan pernyataan: ' + e2.message);
+
+      await activateProfileSession(prof, finalPin);
+    });
+
+    document.getElementById('btn-edit-profile').addEventListener('click', async () => {
+      document.getElementById('setup-title').textContent = 'Edit Profil & Pernyataan';
+      document.getElementById('inp-name').value = myProfile.nickname || '';
+      document.getElementById('inp-pin').value = String(myProfile.bio || '').match(/\[PIN:([^\]]+)\]/)?.[1] || '';
+      document.getElementById('inp-bio').value = String(myProfile.bio || '').replace(/\s*\[PIN:[^\]]+\]/g, '').trim();
+      document.getElementById('chk-agree').checked = true;
+      document.getElementById('btn-cancel-edit').classList.remove('hidden');
+      setAuthModeUI('register');
+      showView('setup');
+
+      const { data: lies } = await sb.from('lies').select('*').eq('user_id', activeAccountId);
+      if (lies && lies.length >= 3) {
+        [0, 1, 2].forEach(i => {
+          document.getElementById(`stmt-${i}`).value = lies[i].statement || '';
+          if (lies[i].is_lie) {
+            const radio = document.querySelector(`input[name="lie_idx"][value="${i}"]`);
+            if (radio) radio.checked = true;
+          }
+        });
+      }
+    });
+
+    document.getElementById('btn-cancel-edit').addEventListener('click', () => enterLobby());
+
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeTab = btn.dataset.tab;
+        renderTab();
+      });
+    });
+
+    function friendActionButton(otherId, otherName) {
+      const st = getFriendStatus(otherId);
+      if (st === 'friends') {
+        return `<button type="button" class="pill-btn primary" onclick="startFriendChat('${otherId}')">Chat Teman</button>`;
+      }
+      if (st === 'outgoing') {
+        return `<button type="button" class="pill-btn" disabled>Permintaan Terkirim</button>`;
+      }
+      if (st === 'incoming') {
+        return `<button type="button" class="pill-btn success" onclick="acceptFriend('${otherId}')">Terima Teman</button>`;
+      }
+      return `<button type="button" class="pill-btn success" onclick="addFriend('${otherId}', '${esc(otherName)}')">+ Tambah Teman</button>`;
+    }
+
+    function cleanBioText(bio) {
+      return String(bio || '').replace(/\s*\[PIN:[^\]]+\]/g, '').trim();
+    }
+
+    async function renderTab() {
+      const box = document.getElementById('tab-content');
+      box.innerHTML = 'Memuat...';
+
+      if (activeTab === 'feed') {
+        const { data: posts, error } = await sb
+          .from('posts')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(30);
+
+        if (error) {
+          box.innerHTML = `<div style="color:var(--muted);">Feed belum tersedia di database.</div>`;
+          return;
+        }
+
+        const visiblePosts = (posts || []).filter(p => !blockedSet.has(p.author_id));
+        const postIds = visiblePosts.map(p => p.id);
+        let replies = [];
+        if (postIds.length) {
+          const rRes = await sb.from('post_replies').select('*').in('post_id', postIds).order('created_at', { ascending: true });
+          replies = (rRes.data || []).filter(r => !blockedSet.has(r.author_id));
+        }
+
+        await fetchProfilesMap([...visiblePosts.map(p => p.author_id), ...replies.map(r => r.author_id)]);
+
+        const composerHtml = `
+          <form id="thread-post-form" style="margin-bottom:14px;">
+            <textarea id="thread-post-input" rows="2" maxlength="240" placeholder="Tulis cerita, tebakan, atau obrolan singkat ala Threads..."></textarea>
+            <div style="display:flex;justify-content:flex-end;margin-top:7px;">
+              <button type="submit" class="pill-btn primary">Posting ke Feed</button>
+            </div>
+          </form>
+        `;
+
+        const itemsHtml = visiblePosts.length ? visiblePosts.map(p => {
+          const author = profileCache.get(p.author_id) || { nickname: 'Pemain' };
+          const aName = author.nickname || 'Pemain';
+          const pReplies = replies.filter(r => r.post_id === p.id);
+          const dt = new Date(p.created_at).toLocaleString('id-ID');
+
+          return `
+            <div class="thread-box">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <div>
+                  <strong>${esc(aName)}</strong>
+                  <span style="font-size:11.5px;color:var(--muted);">· ${esc(dt)}</span>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  ${p.author_id !== activeAccountId ? friendActionButton(p.author_id, aName) : ''}
+                  ${p.author_id !== activeAccountId ? `<button type="button" class="pill-btn danger" onclick="blockUser('${p.author_id}', '${esc(aName)}')">Blokir</button>` : ''}
+                </div>
+              </div>
+              <div style="margin:8px 0;font-size:14px;line-height:1.45;">${esc(p.content)}</div>
+              ${pReplies.map(r => {
+                const rAuthor = profileCache.get(r.author_id) || { nickname: 'Pemain' };
+                return `<div class="reply-chip"><strong>${esc(rAuthor.nickname || 'Pemain')}:</strong> ${esc(r.content)}</div>`;
+              }).join('')}
+              <form onsubmit="submitReply(event, '${p.id}')" style="display:flex;gap:6px;margin-top:8px;">
+                <input type="text" id="reply-inp-${p.id}" placeholder="Balas postingan..." maxlength="180" style="margin-top:0;padding:7px 11px;font-size:12.5px;" />
+                <button type="submit" class="pill-btn" style="padding:7px 13px;font-size:12px;">Balas</button>
+              </form>
+            </div>
+          `;
+        }).join('') : '<div style="color:var(--muted);">Belum ada postingan di feed. Mulai tulis cerita pertamamu!</div>';
+
+        box.innerHTML = composerHtml + itemsHtml;
+
+        document.getElementById('thread-post-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const inp = document.getElementById('thread-post-input');
+          const txt = inp.value.trim();
+          if (!txt) return;
+          if (containsContactOrLink(txt)) return alert('Dilarang menulis nomor HP, medsos, atau link.');
+          const { error: err } = await sb.from('posts').insert({ author_id: activeAccountId, content: txt });
+          if (err) return alert('Gagal posting: ' + err.message);
+          inp.value = '';
+          renderTab();
+        });
+        return;
+      }
+
+      if (activeTab === 'friends') {
+        await loadFriendships();
+        const incoming = friendships.filter(f => f.status === 'pending' && f.addressee_id === activeAccountId);
+        const outgoing = friendships.filter(f => f.status === 'pending' && f.requester_id === activeAccountId);
+        const accepted = friendships.filter(f => f.status === 'accepted');
+
+        await fetchProfilesMap(friendships.map(f => f.requester_id === activeAccountId ? f.addressee_id : f.requester_id));
+
+        let html = '<h4 style="margin:0 0 8px;">Permintaan Pertemanan Masuk</h4>';
+        if (!incoming.length) {
+          html += '<div style="color:var(--muted);font-size:13px;margin-bottom:14px;">Tidak ada permintaan masuk.</div>';
+        } else {
+          html += incoming.map(f => {
+            const p = profileCache.get(f.requester_id) || { nickname: 'Pemain' };
+            return `
+              <div class="item-card">
+                <strong>💌 ${esc(p.nickname || 'Pemain')}</strong>
+                <div style="display:flex;gap:6px;">
+                  <button type="button" class="pill-btn success" onclick="acceptFriend('${f.requester_id}')">Terima</button>
+                  <button type="button" class="pill-btn" onclick="removeFriend('${f.requester_id}')">Tolak</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        html += '<h4 style="margin:14px 0 8px;">Daftar Teman</h4>';
+        if (!accepted.length) {
+          html += '<div style="color:var(--muted);font-size:13px;margin-bottom:14px;">Belum punya teman. Tambah dari Peserta Online, Feed, atau saat obrolan 10 menit!</div>';
+        } else {
+          html += accepted.map(f => {
+            const tid = f.requester_id === activeAccountId ? f.addressee_id : f.requester_id;
+            const p = profileCache.get(tid) || { nickname: 'Pemain' };
+            const isRecent = p.is_online !== false && p.last_seen && (Date.now() - new Date(p.last_seen).getTime() < 5 * 60 * 1000);
+            return `
+              <div class="item-card">
+                <div>
+                  <strong>${isRecent ? '🟢' : '⚪'} ${esc(p.nickname || 'Pemain')}</strong>
+                  <div style="font-size:12px;color:var(--muted);">${esc(cleanBioText(p.bio))}</div>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="pill-btn primary" onclick="startFriendChat('${tid}')">Chat Langsung</button>
+                  <button type="button" class="pill-btn" onclick="removeFriend('${tid}')">Hapus</button>
+                  <button type="button" class="pill-btn danger" onclick="blockUser('${tid}', '${esc(p.nickname || 'Pemain')}')">Blokir</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        if (outgoing.length) {
+          html += '<h4 style="margin:14px 0 8px;">Menunggu Konfirmasi</h4>';
+          html += outgoing.map(f => {
+            const tid = f.requester_id === activeAccountId ? f.addressee_id : f.requester_id;
+            const p = profileCache.get(tid) || { nickname: 'Pemain' };
+            return `
+              <div class="item-card">
+                <span>⏳ ${esc(p.nickname || 'Pemain')}</span>
+                <button type="button" class="pill-btn" onclick="removeFriend('${tid}')">Batalkan</button>
+              </div>
+            `;
+          }).join('');
+        }
+
+        box.innerHTML = html;
+        return;
+      }
+
+      if (activeTab === 'online') {
+        const cutoff = new Date(Date.now() - 5 * 60 * 1000).toISOString();
+        const { data, error } = await sb
+          .from('profiles')
+          .select('*')
+          .gte('last_seen', cutoff)
+          .order('last_seen', { ascending: false })
+          .limit(40);
+
+        if (error) return box.innerHTML = `<div style="color:var(--danger-ink);">${esc(error.message)}</div>`;
+        const list = (data || []).filter(u => u.id !== activeAccountId && !blockedSet.has(u.id) && u.is_online !== false && !u.is_blocked);
+        if (!list.length) {
+          return box.innerHTML = '<div style="color:var(--muted);">Belum ada peserta lain yang online saat ini.</div>';
+        }
+        box.innerHTML = list.map(u => {
+          const uname = u.nickname || 'Pemain';
+          const info = cleanBioText(u.bio) || `Skor: ${u.score || 0} poin`;
+          return `
+            <div class="item-card">
+              <div>
+                <strong>🟢 ${esc(uname)}</strong>
+                <div style="font-size:12px;color:var(--muted);">${esc(info)}</div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                ${friendActionButton(u.id, uname)}
+                <button type="button" class="pill-btn danger" onclick="blockUser('${u.id}', '${esc(uname)}')">Blokir</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+        return;
+      }
+
+      if (activeTab === 'history') {
+        const { data: sessions } = await sb
+          .from('chat_sessions')
+          .select('*')
+          .or(`user1_id.eq.${activeAccountId},user2_id.eq.${activeAccountId}`)
+          .order('created_at', { ascending: false })
+          .limit(25);
+
+        if (!sessions || !sessions.length) {
+          return box.innerHTML = '<div style="color:var(--muted);">Belum ada histori obrolan.</div>';
+        }
+        await fetchProfilesMap(sessions.map(s => s.user1_id === activeAccountId ? s.user2_id : s.user1_id));
+
+        box.innerHTML = sessions.map(s => {
+          const pid = s.user1_id === activeAccountId ? s.user2_id : s.user1_id;
+          const p = profileCache.get(pid) || { nickname: 'Pemain' };
+          const pname = p.nickname || 'Pemain';
+          const dt = new Date(s.created_at).toLocaleString('id-ID');
+          return `
+            <div class="item-card">
+              <div>
+                <strong>💬 ${esc(pname)}</strong>
+                <div style="font-size:12px;color:var(--muted);">${esc(dt)}</div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="pill-btn primary" onclick="openHistory('${s.id}', '${esc(pname)}')">Lihat Chat</button>
+                ${!blockedSet.has(pid) ? friendActionButton(pid, pname) : ''}
+                ${!blockedSet.has(pid) ? `<button type="button" class="pill-btn danger" onclick="blockUser('${pid}', '${esc(pname)}')">Blokir</button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+        return;
+      }
+
+      if (activeTab === 'blocked') {
+        const ids = Array.from(blockedSet);
+        if (!ids.length) return box.innerHTML = '<div style="color:var(--muted);">Daftar blokir masih kosong.</div>';
+        await fetchProfilesMap(ids);
+        box.innerHTML = ids.map(id => {
+          const p = profileCache.get(id);
+          return `
+            <div class="item-card">
+              <strong>🚫 ${esc((p && p.nickname) || 'User ' + id.slice(0, 6))}</strong>
+              <button type="button" class="pill-btn" onclick="unblockUser('${id}')">Buka Blokir</button>
+            </div>
+          `;
+        }).join('');
+        return;
+      }
+
+      if (activeTab === 'leaderboard') {
+        const { data } = await sb
+          .from('profiles')
+          .select('nickname, score')
+          .order('score', { ascending: false })
+          .limit(10);
+        if (!data || !data.length) return box.innerHTML = '<div style="color:var(--muted);">Belum ada skor.</div>';
+        box.innerHTML = data.map((p, i) => `
+          <div class="item-card">
+            <strong>${i + 1}. ${esc(p.nickname || 'Pemain')}</strong>
+            <span>${p.score || 0} poin</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    window.submitReply = async function(ev, postId) {
+      ev.preventDefault();
+      const inp = document.getElementById(`reply-inp-${postId}`);
+      const txt = inp.value.trim();
+      if (!txt) return;
+      if (containsContactOrLink(txt)) return alert('Dilarang menulis nomor HP, medsos, atau link.');
+      const { error } = await sb.from('post_replies').insert({
+        post_id: postId,
+        author_id: activeAccountId,
+        content: txt
+      });
+      if (error) return alert('Gagal membalas: ' + error.message);
+      inp.value = '';
+      renderTab();
+    };
+
+    window.addFriend = async function(targetId, name) {
+      if (!targetId || targetId === activeAccountId) return;
+      const { error } = await sb.from('friendships').insert({
+        requester_id: activeAccountId,
+        addressee_id: targetId,
+        status: 'pending'
+      });
+      if (error && error.code !== '23505') return alert('Gagal mengirim permintaan: ' + error.message);
+      alert(`Permintaan teman dikirim ke ${name}!`);
+      await loadFriendships();
+      renderTab();
+      updateChatFriendBtn();
+    };
+
+    window.acceptFriend = async function(requesterId) {
+      const { error } = await sb
+        .from('friendships')
+        .update({ status: 'accepted' })
+        .eq('requester_id', requesterId)
+        .eq('addressee_id', activeAccountId);
+      if (error) return alert('Gagal menerima teman: ' + error.message);
+      await loadFriendships();
+      renderTab();
+      updateChatFriendBtn();
+    };
+
+    window.removeFriend = async function(otherId) {
+      await sb
+        .from('friendships')
+        .delete()
+        .or(`and(requester_id.eq.${activeAccountId},addressee_id.eq.${otherId}),and(requester_id.eq.${otherId},addressee_id.eq.${activeAccountId})`);
+      await loadFriendships();
+      renderTab();
+      updateChatFriendBtn();
+    };
+
+    window.blockUser = async function(targetId, name) {
+      if (!confirm(`Blokir ${name}? Kalian tidak akan muncul di feed, teman, atau matchmaking lagi.`)) return;
+      const { error } = await sb.from('user_blocks').insert({ blocker_id: activeAccountId, blocked_id: targetId });
+      if (error) return alert('Gagal memblokir: ' + error.message);
+      await sb.from('friendships').delete().or(`and(requester_id.eq.${activeAccountId},addressee_id.eq.${targetId}),and(requester_id.eq.${targetId},addressee_id.eq.${activeAccountId})`);
+      await loadBlocks();
+      await loadFriendships();
+      if (activePartner && activePartner.id === targetId) endChat();
+      else renderTab();
+    };
+
+    window.unblockUser = async function(targetId) {
+      await sb.from('user_blocks').delete().eq('blocker_id', activeAccountId).eq('blocked_id', targetId);
+      await loadBlocks();
+      await loadFriendships();
+      renderTab();
+    };
+
+    window.openHistory = async function(sessionId, partnerName) {
+      const { data } = await sb
+        .from('chat_messages')
+        .select('*')
+        .eq('session_id', sessionId)
+        .order('created_at', { ascending: true });
+
+      const html = (data && data.length)
+        ? data.map(m => `<div class="bubble ${m.sender_id === activeAccountId ? 'me' : 'them'}">${esc(m.content)}</div>`).join('')
+        : '<div style="color:var(--muted);">Tidak ada pesan pada sesi ini.</div>';
+      openModal(`Histori Chat dengan ${partnerName}`, html);
+    };
+
+    document.getElementById('btn-find-match').addEventListener('click', async () => {
+      showView('queue');
+      document.getElementById('btn-sim-bot').classList.add('hidden');
+      await sb.from('match_queue').upsert({ user_id: activeAccountId, created_at: new Date().toISOString() });
+
+      botBtnTimer = setTimeout(() => {
+        document.getElementById('btn-sim-bot').classList.remove('hidden');
+      }, 6000);
+
+      queueTimer = setInterval(checkMatchQueue, 2500);
+      checkMatchQueue();
+    });
+
+    async function checkMatchQueue() {
+      const { data: existing } = await sb
+        .from('chat_sessions')
+        .select('*')
+        .eq('status', 'active')
+        .or(`user1_id.eq.${activeAccountId},user2_id.eq.${activeAccountId}`)
+        .order('created_at', { ascending: false })
+        .limit(1);
+
+      if (existing && existing.length) {
+        clearTimers();
+        await sb.from('match_queue').delete().eq('user_id', activeAccountId);
+        const s = existing[0];
+        const pid = s.user1_id === activeAccountId ? s.user2_id : s.user1_id;
+        return startRealChat(s, pid, false);
+      }
+
+      const { data: qList } = await sb.from('match_queue').select('user_id').neq('user_id', activeAccountId);
+      const candidate = (qList || []).find(q => !blockedSet.has(q.user_id));
+      if (!candidate) return;
+
+      clearTimers();
+      await sb.from('match_queue').delete().in('user_id', [activeAccountId, candidate.user_id]);
+      const { data: created } = await sb.from('chat_sessions').insert({
+        user1_id: activeAccountId,
+        user2_id: candidate.user_id,
+        status: 'active'
+      }).select().single();
+
+      if (created) startRealChat(created, candidate.user_id, false);
+    }
+
+    window.startFriendChat = async function(friendId) {
+      if (blockedSet.has(friendId)) return alert('User ini terblokir.');
+      clearTimers();
+      const { data: found } = await sb
+        .from('chat_sessions')
+        .select('*')
+        .or(`and(user1_id.eq.${activeAccountId},user2_id.eq.${friendId}),and(user1_id.eq.${friendId},user2_id.eq.${activeAccountId})`)
+        .order('created_at', { ascending: false })
+        .limit(1);
+
+      let session = found && found[0];
+      if (!session) {
+        const { data: created } = await sb.from('chat_sessions').insert({
+          user1_id: activeAccountId,
+          user2_id: friendId,
+          status: 'active'
+        }).select().single();
+        session = created;
+      } else if (session.status !== 'active') {
+        await sb.from('chat_sessions').update({ status: 'active' }).eq('id', session.id);
+        session.status = 'active';
+      }
+
+      if (session) startRealChat(session, friendId, true);
+    };
+
+    function clearTimers() {
+      clearInterval(queueTimer);
+      clearTimeout(botBtnTimer);
+      clearInterval(chatTimer);
+      clearInterval(msgPollTimer);
+    }
+
+    document.getElementById('btn-cancel-queue').addEventListener('click', async () => {
+      clearTimers();
+      await sb.from('match_queue').delete().eq('user_id', activeAccountId);
+      enterLobby();
+    });
+
+    async function startRealChat(session, partnerId, directFriend) {
+      isBotMode = false;
+      isFriendDirectChat = directFriend;
+      activeSession = session;
+      const { data: p } = await sb.from('profiles').select('*').eq('id', partnerId).single();
+      const { data: lies } = await sb.from('lies').select('*').eq('user_id', partnerId);
+      activePartner = p || { id: partnerId, nickname: 'Pemain' };
+
+      setupChatScreen(activePartner.nickname || 'Pemain', lies || []);
+      msgPollTimer = setInterval(loadSessionMessages, 2000);
+      loadSessionMessages();
+    }
+
+    document.getElementById('btn-sim-bot').addEventListener('click', async () => {
+      clearTimers();
+      await sb.from('match_queue').delete().eq('user_id', activeAccountId);
+      isBotMode = true;
+      isFriendDirectChat = false;
+      activeSession = null;
+      activePartner = { id: 'bot-sim', nickname: 'Rani (Bot Simulasi)' };
+      const sampleLies = [
+        { statement: 'Aku pernah mendaki Gunung Semeru', is_lie: false },
+        { statement: 'Aku punya 7 ekor kucing di rumah', is_lie: true },
+        { statement: 'Aku suka kopi tanpa gula', is_lie: false },
+      ];
+      setupChatScreen(activePartner.nickname, sampleLies);
+      appendLocalMsg('Halo! Ini mode simulasi 10 menit. Kirim pesan lalu tebak kebohonganku di atas!', false);
+    });
+
+    function updateChatFriendBtn() {
+      const btn = document.getElementById('btn-add-friend-chat');
+      if (!activePartner || isBotMode) {
+        btn.classList.add('hidden');
+        return;
+      }
+      btn.classList.remove('hidden');
+      const st = getFriendStatus(activePartner.id);
+      if (st === 'friends') {
+        btn.textContent = 'Sudah Berteman ✓';
+        btn.disabled = true;
+      } else if (st === 'outgoing') {
+        btn.textContent = 'Permintaan Terkirim';
+        btn.disabled = true;
+      } else {
+        btn.textContent = '+ Tambah Teman';
+        btn.disabled = false;
+      }
+    }
+
+    function setupChatScreen(partnerName, statements) {
+      guessedThisRound = false;
+      document.getElementById('partner-title').textContent = `Obrolan dengan ${partnerName}`;
+      document.getElementById('chat-messages').innerHTML = '';
+      document.getElementById('btn-block-partner').classList.toggle('hidden', isBotMode);
+      document.getElementById('btn-report-partner').classList.toggle('hidden', isBotMode);
+      updateChatFriendBtn();
+
+      const box = document.getElementById('partner-lies-box');
+      if (statements.length) {
+        box.innerHTML = `<strong>Tebak kebohongan ${esc(partnerName)} (+10 poin):</strong><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;">` +
+          statements.map((st, idx) => `<button type="button" class="pill-btn" style="font-size:12px;" onclick="guessLie(${st.is_lie})">${idx + 1}. ${esc(st.statement)}</button>`).join('') +
+          `</div>`;
+      } else {
+        box.innerHTML = 'Obrolan santai!';
+      }
+
+      showView('chat');
+      const infoEl = document.getElementById('chat-mode-info');
+      if (isFriendDirectChat) {
+        infoEl.textContent = 'Chat Teman (tanpa batas waktu)';
+      } else {
+        let sec = CHAT_DURATION_SECONDS;
+        infoEl.innerHTML = 'Sisa waktu: <span id="timer-text">10:00</span>';
+        chatTimer = setInterval(() => {
+          sec--;
+          const m = String(Math.floor(sec / 60)).padStart(2, '0');
+          const s = String(sec % 60).padStart(2, '0');
+          const tEl = document.getElementById('timer-text');
+          if (tEl) tEl.textContent = `${m}:${s}`;
+          if (sec <= 0) {
+            alert('Waktu 10 menit habis! Kamu bisa tambah teman atau cari pasangan baru lagi.');
+            endChat();
+          }
+        }, 1000);
+      }
+    }
+
+    document.getElementById('btn-add-friend-chat').addEventListener('click', () => {
+      if (activePartner && !isBotMode) {
+        window.addFriend(activePartner.id, activePartner.nickname || 'Pemain');
+      }
+    });
+
+    window.guessLie = async function(isLie) {
+      if (guessedThisRound) return alert('Kamu sudah menebak pada sesi ini.');
+      guessedThisRound = true;
+      if (isLie) {
+        alert('🎉 Tebakan tepat! +10 poin untukmu.');
+        const newScore = (myProfile.score || 0) + 10;
+        myProfile.score = newScore;
+        await sb.from('profiles').update({ score: newScore }).eq('id', activeAccountId);
+      } else {
+        alert('😅 Kurang tepat, itu fakta!');
+      }
+    };
+
+    async function loadSessionMessages() {
+      if (!activeSession) return;
+      const { data } = await sb
+        .from('chat_messages')
+        .select('*')
+        .eq('session_id', activeSession.id)
+        .order('created_at', { ascending: true });
+      const box = document.getElementById('chat-messages');
+      box.innerHTML = (data || []).map(m =>
+        `<div class="bubble ${m.sender_id === activeAccountId ? 'me' : 'them'}">${esc(m.content)}</div>`
+      ).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function appendLocalMsg(text, mine) {
+      const box = document.getElementById('chat-messages');
+      const div = document.createElement('div');
+      div.className = 'bubble ' + (mine ? 'me' : 'them');
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    document.getElementById('chat-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('chat-input');
+      const text = inp.value.trim();
+      if (!text) return;
+
+      if (containsContactOrLink(text)) {
+        alert('Pesan ditolak: dilarang membagikan nomor HP/WA, medsos, atau link.');
+        return;
+      }
+      inp.value = '';
+
+      if (isBotMode) {
+        appendLocalMsg(text, true);
+        setTimeout(() => appendLocalMsg('Menarik! Menurutmu pernyataan kebohonganku yang mana?', false), 700);
+        return;
+      }
+
+      if (activeSession) {
+        await sb.from('chat_messages').insert({
+          session_id: activeSession.id,
+          sender_id: activeAccountId,
+          content: text
+        });
+        loadSessionMessages();
+      }
+    });
+
+    document.getElementById('btn-block-partner').addEventListener('click', () => {
+      if (activePartner) window.blockUser(activePartner.id, activePartner.nickname || 'Pemain');
+    });
+
+    document.getElementById('btn-report-partner').addEventListener('click', async () => {
+      if (!activePartner) return;
+      const reason = prompt('Alasan melaporkan pemain ini:');
+      if (!reason) return;
+      const { error } = await sb.from('reports').insert({
+        reporter_id: activeAccountId,
+        reported_id: activePartner.id,
+        reason: reason.trim()
+      });
+      if (error && error.code === '23505') {
+        alert('Kamu sudah melaporkan pemain ini sebelumnya.');
+      } else if (error) {
+        alert('Gagal mengirim laporan: ' + error.message);
+      } else {
+        alert('Laporan terkirim.');
+      }
+    });
+
+    async function endChat() {
+      clearTimers();
+      if (activeSession && !isFriendDirectChat) {
+        await sb.from('chat_sessions').update({ status: 'ended' }).eq('id', activeSession.id);
+      }
+      activeSession = null;
+      activePartner = null;
+      isFriendDirectChat = false;
+      enterLobby();
+    }
+
+    document.getElementById('btn-leave-chat').addEventListener('click', endChat);
+
+    async function doLogout() {
+      clearTimers();
+      musicOn = false;
+      clearInterval(musicInterval);
+      try { await pingOnline(false); } catch (_) {}
+      localStorage.removeItem(ACTIVE_ACCOUNT_KEY);
+      activeAccountId = null;
+      myProfile = null;
+      setAuthModeUI('login');
+      showView('setup');
+    }
+
+    document.getElementById('btn-logout').addEventListener('click', doLogout);
+    document.getElementById('btn-header-logout').addEventListener('click', doLogout);
+    document.getElementById('btn-setup-logout').addEventListener('click', doLogout);
+    document.getElementById('btn-blocked-logout').addEventListener('click', doLogout);
+
+    window.addEventListener('beforeunload', () => {
+      try { pingOnline(false); } catch (_) {}
+    });
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>

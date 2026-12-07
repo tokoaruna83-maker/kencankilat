@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Admin · Kencan Kilat</title>
+<style>
+:root{--bg:#0f172a;--pn:#1e293b;--bd:#334155;--fg:#e2e8f0;--mt:#94a3b8;--ac:#38bdf8;--rd:#f87171;--gn:#4ade80}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{display:flex;gap:8px;align-items:center;padding:10px 16px;background:var(--pn);border-bottom:1px solid var(--bd);flex-wrap:wrap}
+header b{margin-right:auto}nav button.on{background:var(--ac);color:#0f172a}
+button{background:var(--bd);color:var(--fg);border:0;border-radius:8px;padding:8px 12px;cursor:pointer;font-size:14px}
+button.rd{background:var(--rd);color:#0f172a}button.gn{background:var(--gn);color:#0f172a}
+main{max-width:980px;margin:0 auto;padding:16px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.c{background:var(--pn);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:10px}
+.c h3{margin:0;font-size:28px}.c span{color:var(--mt);font-size:13px}
+input{width:100%;padding:10px;margin:4px 0;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--fg);font-size:15px}
+.tag{padding:2px 8px;border-radius:99px;font-size:12px;background:var(--bd)}.tag.rd{background:var(--rd);color:#0f172a}
+.chat div{padding:4px 0;border-bottom:1px solid var(--bd)}.mt{color:var(--mt)}
+</style></head><body><div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SUPABASE_URL='https://idstdifkkqsslqdbbtry.supabase.co', SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlkc3RkaWZra3Fzc2xxZGJidHJ5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NTM5NzksImV4cCI6MjExMjIyOTk3OX0.jNwSMY0qM2q-2x0unWvw9MX_7xfkUafqYXmEwtZQKkM';
+const app=document.getElementById('app'), $=s=>document.querySelector(s), h=x=>{app.innerHTML=x};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+if(SUPABASE_URL.startsWith('ISI_')||typeof supabase==='undefined'){h('<main><h2>Belum siap</h2><p>Isi SUPABASE_URL dan SUPABASE_KEY, lalu buka lewat Netlify.</p></main>');throw new Error('config kosong');}
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:'kk-admin-auth'}});
+let P={},B=new Set(),tab='ringkasan';
+
+async function init(){
+  const {data:{session}}=await sb.auth.getSession(); if(!session)return login();
+  const {data}=await sb.from('admins').select('user_id').maybeSingle();
+  if(!data){await sb.auth.signOut();return login('Akun ini bukan admin.');}
+  shell();
+}
+function login(msg){
+  h(`<main style="max-width:360px"><h2>🔐 Admin Kencan Kilat</h2><p class=mt>${esc(msg||'Masuk dengan akun admin.')}</p>
+  <input id=e type=email placeholder="Email"><input id=p type=password placeholder="Password"><button id=go class=gn>Masuk</button></main>`);
+  $('#go').onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:$('#e').value,password:$('#p').value}); error?login('Login gagal: '+error.message):init();};
+}
+function shell(){
+  h(`<header><b>🛡 Admin Kencan Kilat</b><nav>${['ringkasan','laporan','pemain'].map(t=>`<button data-t=${t} class="${t===tab?'on':''}">${t[0].toUpperCase()+t.slice(1)}</button>`).join(' ')}</nav><button id=out>Keluar</button></header><main id=v></main>`);
+  document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;shell();});
+  $('#out').onclick=async()=>{await sb.auth.signOut();login();};
+  load().then(()=>({ringkasan,laporan,pemain})[tab]());
+}
+async function load(){
+  const [{data:ps},{data:bs}]=await Promise.all([sb.from('profiles').select('id,nickname,bio,stmts'),sb.from('bans').select('user_id,reason')]);
+  P=Object.fromEntries((ps||[]).map(x=>[x.id,x])); B=new Set((bs||[]).map(x=>x.user_id));
+}
+const nm=id=>esc(P[id]?.nickname||id?.slice(0,8)||'?');
+
+async function ringkasan(){
+  const {data:s,error}=await sb.rpc('admin_stats'); if(error)return $('#v').innerHTML='Gagal: '+esc(error.message);
+  const L={pemain:'Pemain',sesi:'Sesi chat',match:'Match',pesan:'Pesan',laporan_baru:'Laporan baru',diblokir:'Diblokir'};
+  $('#v').innerHTML='<div class=g>'+Object.keys(L).map(k=>`<div class=c><h3>${s[k]}</h3><span>${L[k]}</span></div>`).join('')+'</div>';
+}
+
+async function laporan(){
+  const {data:rs}=await sb.from('reports').select('*').order('created_at',{ascending:false}).limit(100);
+  $('#v').innerHTML=(rs||[]).map(r=>`<div class=c data-id=${r.id}>
+   <b>${nm(r.reported)}</b> <span class="tag ${r.status==='baru'?'rd':''}">${esc(r.status)}</span>
+   ${B.has(r.reported)?'<span class="tag rd">diblokir</span>':''}
+   <p>"${esc(r.reason)}" <span class=mt>— dilapor ${nm(r.reporter)}, ${new Date(r.created_at).toLocaleString('id-ID')}</span></p>
+   <button data-a=chat data-room=${r.room_id}>Lihat chat</button>
+   <button class=rd data-a=ban data-u=${r.reported}>Blokir</button>
+   <button data-a=done>Tandai selesai</button><div class=chat></div></div>`).join('')||'<p class=mt>Belum ada laporan.</p>';
+  $('#v').onclick=async e=>{
+    const b=e.target.closest('button'); if(!b)return; const c=b.closest('.c'), id=c.dataset.id;
+    if(b.dataset.a==='chat'){const {data}=await sb.from('messages').select('sender,body,created_at').eq('room_id',b.dataset.room).order('id');
+      c.querySelector('.chat').innerHTML=(data||[]).map(m=>`<div><b>${nm(m.sender)}:</b> ${esc(m.body)}</div>`).join('')||'<span class=mt>Tidak ada pesan.</span>';}
+    if(b.dataset.a==='ban'&&confirm('Blokir pemain ini?')){await sb.rpc('admin_ban',{uid:b.dataset.u,why:'Dilanggar aturan (admin)'});await sb.from('reports').update({status:'ditindak'}).eq('id',id);await load();laporan();}
+    if(b.dataset.a==='done'){await sb.from('reports').update({status:'selesai'}).eq('id',id);laporan();}
+  };
+}
+
+async function pemain(){
+  const {data:sc}=await sb.from('scores').select('user_id,pts'); const S=Object.fromEntries((sc||[]).map(x=>[x.user_id,x.pts]));
+  $('#v').innerHTML=Object.values(P).map(p=>`<div class=c><b>${esc(p.nickname)}</b> <span class=mt>skor ${S[p.id]||0}</span> ${B.has(p.id)?'<span class="tag rd">diblokir</span>':''}
+   <p class=mt>${esc(p.bio)}</p><button data-u=${p.id} data-a=${B.has(p.id)?'unban':'ban'} class="${B.has(p.id)?'gn':'rd'}">${B.has(p.id)?'Buka blokir':'Blokir'}</button></div>`).join('')||'<p class=mt>Belum ada pemain.</p>';
+  $('#v').onclick=async e=>{const b=e.target.closest('button'); if(!b)return;
+    if(b.dataset.a==='ban'&&confirm('Blokir pemain ini?'))await sb.rpc('admin_ban',{uid:b.dataset.u,why:'Diblokir admin'});
+    if(b.dataset.a==='unban')await sb.rpc('admin_unban',{uid:b.dataset.u});
+    await load();pemain();};
+}
+init();
+</script></body></html>
